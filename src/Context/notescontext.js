@@ -5,7 +5,22 @@ export const Notescontext = createContext();
 function NotesProvider({ children }) {
   const [notes, setNotes] = useState(() => {
     const savedNotes = localStorage.getItem("notes");
-    return savedNotes ? JSON.parse(savedNotes) : [];
+
+    // ✅ If localStorage has notes, use them. Otherwise, add a default note
+    return savedNotes
+      ? JSON.parse(savedNotes)
+      : [
+          {
+            id: Date.now(),
+            title: "Welcome to Notes App!",
+            description:
+              "This is your first note. You can create, pin, archive, or delete notes from here.",
+            tags: ["Getting Started"],
+            pinned: false,
+            archived: false,
+            trashed: false,
+          },
+        ];
   });
 
   // ➕ ADD NOTE
@@ -28,9 +43,7 @@ function NotesProvider({ children }) {
   const togglepin = (id) => {
     setNotes((prev) =>
       prev.map((note) =>
-        note.id === id
-          ? { ...note, pinned: !note.pinned }
-          : note
+        note.id === id ? { ...note, pinned: !note.pinned } : note
       )
     );
   };
@@ -39,9 +52,7 @@ function NotesProvider({ children }) {
   const toggleArchive = (id) => {
     setNotes((prev) =>
       prev.map((note) =>
-        note.id === id
-          ? { ...note, archived: !note.archived }
-          : note
+        note.id === id ? { ...note, archived: !note.archived } : note
       )
     );
   };
@@ -50,42 +61,33 @@ function NotesProvider({ children }) {
   const moveToTrash = (id) => {
     setNotes((prev) =>
       prev.map((note) =>
-        note.id === id
-          ? { ...note, trashed: true }
-          : note
+        note.id === id ? { ...note, trashed: true } : note
       )
     );
   };
-
 
   const restoreFromTrash = (id) => {
     setNotes((prev) =>
       prev.map((note) =>
-        note.id === id
-          ? { ...note, trashed: false, archived: false }
-          : note
+        note.id === id ? { ...note, trashed: false, archived: false } : note
       )
     );
   };
 
- 
   const deleteNotes = (id) => {
-    setNotes((prev) =>
-      prev.filter((note) => note.id !== id)
-    );
+    setNotes((prev) => prev.filter((note) => note.id !== id));
   };
 
   // ✏ UPDATE NOTE
   const updateNotes = (id, title, description, tags) => {
     setNotes((prev) =>
       prev.map((note) =>
-        note.id === id
-          ? { ...note, title, description, tags }
-          : note
+        note.id === id ? { ...note, title, description, tags } : note
       )
     );
   };
 
+  // 💾 Sync notes with localStorage
   useEffect(() => {
     localStorage.setItem("notes", JSON.stringify(notes));
   }, [notes]);
